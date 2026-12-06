@@ -8,6 +8,6 @@ Sample solution for Part 1. Total resistance of two resistors in parallel: `R = 
 2. In VS Code: **File > Open Folder**, choose the folder.
 3. In the terminal: `flutter pub get`, then `flutter run -d chrome`.
 
-Type 12 and 34.2, click **Calculate**: you should see `Total resistor: 8.88 ohm.`
+Type 12 and 34.2, click **Calculate**: you should see `Total resistance: 8.88 ohm`
 
 Code: [`lib/main.dart`](lib/main.dart)
