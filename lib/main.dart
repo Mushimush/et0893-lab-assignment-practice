@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // TextInputFormatter
 
 void main() {
   runApp(const MyApp());
@@ -33,8 +32,8 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   // Read the text typed into each box.
-  TextEditingController _r1Controller = new TextEditingController();
-  TextEditingController _r2Controller = new TextEditingController();
+  final TextEditingController _r1Controller = TextEditingController();
+  final TextEditingController _r2Controller = TextEditingController();
   double r = 0; // total resistance shown on screen
 
   @override
@@ -53,10 +52,6 @@ class _MyHomePageState extends State<MyHomePage> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              // Allow digits with an optional decimal part only, e.g. 12 or 34.2
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+(\.\d*)?'))
-              ],
               controller: _r1Controller,
               decoration: const InputDecoration(
                 labelText: 'Resistor 1 (ohm)',
@@ -65,11 +60,8 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
             TextField(
               keyboardType: const TextInputType.numberWithOptions(
-                // decimal: true,
+                decimal: true,
               ),
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+(\.\d*)?')),
-              ],
               controller: _r2Controller,
               decoration: const InputDecoration(
                 labelText: "Resistor 2 (ohm)",
@@ -87,10 +79,17 @@ class _MyHomePageState extends State<MyHomePage> {
                       duration: Duration(seconds: 2), backgroundColor: Colors.blue,);
                       ScaffoldMessenger.of(context).showSnackBar(snackBar);
                   }else {
-                    double r1 = double.parse(_r1Controller.text);
-                    double r2 = double.parse(_r2Controller.text);
-                    // Check 2: a value is 0 (show a message and empty that box)
-                    if (r1 <= 0 || r2 <= 0) {
+                    // tryParse gives null (instead of crashing) if the text is not a number
+                    double? r1 = double.tryParse(_r1Controller.text);
+                    double? r2 = double.tryParse(_r2Controller.text);
+                    // Check 2: a value is not a number
+                    if (r1 == null || r2 == null) {
+                      const snackBar = SnackBar(content: Text(' Please key in valid numbers'),
+                        duration: Duration(seconds: 2), backgroundColor: Colors.blue,);
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                    }
+                    // Check 3: a value is 0 or less (show a message and empty that box)
+                    else if (r1 <= 0 || r2 <= 0) {
                       if (r1 <= 0) {
                         const snackBar = SnackBar(content: Text(
                             ' Resistor 1\'s value should bigger than 0'),
@@ -115,7 +114,6 @@ class _MyHomePageState extends State<MyHomePage> {
                       setState(() {
                         r = (r * 100).toInt() / 100;
                       });
-                      print ('Total resistor is $r.');
                     }
                   }
                 }, child: Text('Calculate')),

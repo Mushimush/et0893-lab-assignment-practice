@@ -15,4 +15,14 @@ void main() {
     await tester.pump();
     expect(find.text('Total resistor: 0.0 ohm.'), findsOneWidget);
   });
+
+  testWidgets('not a number shows a message, no crash', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.enterText(find.byType(TextField).at(0), 'abc');
+    await tester.enterText(find.byType(TextField).at(1), '34.2');
+    await tester.tap(find.text('Calculate'));
+    await tester.pump();
+    expect(find.text(' Please key in valid numbers'), findsOneWidget);
+    expect(find.text('Total resistor: 0.0 ohm.'), findsOneWidget);
+  });
 }
